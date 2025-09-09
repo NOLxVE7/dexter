@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DexterMorgan</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; font-family: Arial, sans-serif; }
+  body.light { color: black; }
+  body.dark { color: white; }
+
+  /* Fond vidéo */
+  #bg-video { position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+
+  /* Rectangle central (Discord) */
+  .central {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 320px;
+    height: 150px;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    transition: transform 0.1s ease-out, background 0.3s;
+  }
+  body.light .central { background: rgba(255,255,255,0.5); }
+
+  /* Bouton Discord stylisé */
+  .discord-btn {
+    display: inline-block;
+    padding: 12px 25px;
+    background: rgba(114,137,218,0.8);
+    color: white;
+    font-weight: bold;
+    font-size: 1.2rem;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    animation: pulse 2s infinite;
+  }
+  .discord-btn:hover {
+    background: rgba(114,137,218,1);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+    50% { box-shadow: 0 8px 25px rgba(114,137,218,0.7); }
+  }
+
+  /* Liens flottants à droite */
+  .floating-links {
+    position: fixed;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 5;
+  }
+  .floating-links a {
+    display: block;
+    padding: 12px 20px;
+    color: white;
+    text-decoration: none;
+    background: rgba(0,0,0,0.6);
+    border-radius: 10px;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+  .floating-links a:hover {
+    background: rgba(255,255,255,0.9);
+    color: #3333ff;
+    transform: translateX(-10px);
+  }
+
+  /* Mode sombre / clair */
+  .mode-toggle { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.2); border: none; padding: 10px 15px; border-radius: 10px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+  .mode-toggle:hover { background: rgba(255,255,255,0.4); }
+
+  /* Barre volume */
+  #volume-container {
+    position: absolute;
+    top: 60px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    z-index: 10;
+    color: white;
+    font-size: 24px;
+    cursor: pointer;
+  }
+  #volume-slider { margin-left:10px; width:120px; }
+</style>
+</head>
+<body class="dark">
+
+<!-- Fond vidéo -->
+<video autoplay muted loop id="bg-video">
+  <source src="mylivewallpapers-com-Shooting-Stars-Reflections-4K.mp4" type="video/mp4">
+</video>
+
+<!-- Audio séparé -->
+<audio id="video-audio">
+  <source src="musique.mp3" type="audio/mp3">
+</audio>
+
+<!-- Mode sombre / clair -->
+<button class="mode-toggle" id="modeToggle">Mode</button>
+
+<!-- Barre de volume -->
+<div id="volume-container">
+  🔇
+  <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="0">
+</div>
+
+<!-- Rectangle central (Discord) -->
+<div class="central">
+  <a href="https://discord.gg/7aGN2264Jw" target="_blank" class="discord-btn">Rejoins mon Discord !</a>
+</div>
+
+<!-- Liens flottants à droite -->
+<div class="floating-links">
+  <a href="https://steamcommunity.com/profiles/76561199869154809" target="_blank">Steam</a>
+  <a href="https://www.faceit.com/fr/players/Astushi1" target="_blank">Faceit</a>
+</div>
+
+<script>
+  // Mode sombre / clair
+  const body = document.body;
+  const modeToggle = document.getElementById("modeToggle");
+  modeToggle.addEventListener("click", () => {
+    body.classList.toggle("light");
+    body.classList.toggle("dark");
+  });
+
+  // Mouvement 3D du rectangle central
+  const central = document.querySelector('.central');
+  document.addEventListener('mousemove', (e) => {
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+    const deltaX = e.clientX - centerX;
+    const deltaY = e.clientY - centerY;
+    const rotateX = -deltaY / 25;
+    const rotateY = deltaX / 25;
+    central.style.transform = `translate(-50%, -50%) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+  });
+
+  // Gestion du son synchronisé
+  const video = document.getElementById('bg-video');
+  const audio = document.getElementById('video-audio');
+  const volumeSlider = document.getElementById('volume-slider');
+  const volumeContainer = document.getElementById('volume-container');
+
+  function syncAudio() {
+    audio.currentTime = video.currentTime;
+    if(video.paused) audio.pause();
+    else audio.play();
+  }
+
+  volumeSlider.addEventListener('input', () => {
+    audio.volume = volumeSlider.value;
+    if(volumeSlider.value > 0){
+      audio.muted = false;
+      volumeContainer.firstChild.textContent = '🔊';
+      syncAudio();
+    } else {
+      audio.muted = true;
+      volumeContainer.firstChild.textContent = '🔇';
+      audio.pause();
+    }
+  });
+
+  volumeContainer.addEventListener('click', () => {
+    if(audio.muted || audio.volume == 0){
+      audio.muted = false;
+      volumeContainer.firstChild.textContent = '🔊';
+      volumeSlider.value = audio.volume || 0.5;
+      syncAudio();
+    } else {
+      audio.muted = true;
+      volumeContainer.firstChild.textContent = '🔇';
+      volumeSlider.value = 0;
+      audio.pause();
+    }
+  });
+
+  setInterval(() => {
+    if(!audio.paused) syncAudio();
+  }, 100);
+</script>
+
+</body>
+</html>
